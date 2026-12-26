@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>SR Database — Read-only Well Snapshot</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f2544'/%3E%3Cpath d='M32 10c-9 10-14 18-14 27a14 14 0 0 0 28 0c0-9-5-17-14-27z' fill='%2338bdf8'/%3E%3Ccircle cx='32' cy='38' r='6' fill='%230f2544'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="kpc_logo.png" alt="" class="brand-logo" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">SR Database</div>
+        <div class="brand-sub">Read-only Well Snapshot</div>
+      </div>
+    </div>
+    <div class="top-meta" id="topMeta"></div>
+    <button id="lockBtn" class="btn btn-ghost" type="button" hidden>Lock</button>
+  </header>
+
+  <!-- ============================== LOCK SCREEN ============================== -->
+  <section id="lockView" class="lock-view">
+    <form id="unlockForm" class="lock-card" autocomplete="off">
+      <div class="lock-icon" aria-hidden="true">&#128274;</div>
+      <h1>Read-only Well Data Snapshot</h1>
+      <p class="lock-sub">
+        Enter the shared passphrase to decrypt the well data <strong>on this device</strong>.
+        The file online is encrypted; nothing is sent to any server.
+      </p>
+      <label for="passInput" class="field-label">Passphrase</label>
+      <div class="pw-row">
+        <input id="passInput" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <button id="togglePw" class="btn btn-ghost" type="button" aria-label="Show or hide passphrase">Show</button>
+      </div>
+      <label class="check-row">
+        <input id="rememberChk" type="checkbox" checked>
+        <span>Stay unlocked in this browser tab</span>
+      </label>
+      <button id="unlockBtn" class="btn btn-primary btn-block" type="submit">Unlock</button>
+      <div id="lockMsg" class="msg error" role="alert" hidden></div>
+      <div id="lockMeta" class="lock-meta"></div>
+      <noscript><div class="msg error">JavaScript must be enabled to decrypt and view the snapshot.</div></noscript>
+    </form>
+  </section>
+
+  <!-- ============================== APP VIEW ============================== -->
+  <main id="appView" class="layout" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="search-wrap">
+        <input id="wellSearch" type="search" placeholder="Search wells (e.g. KHL-12)…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div id="wellCount" class="count"></div>
+      </div>
+      <div id="wellList" class="well-list"></div>
+    </aside>
+    <section class="content" id="content">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">&#128269;</div>
+        <h2>Choose a well</h2>
+        <p>Search by well name on the left, or pick one from the list, to view its full read-only profile: runs, workover, rod string, wear, tubing, pump, pump inspection, surface unit and daily activities.</p>
+      </div>
+      <div id="detail" hidden></div>
+    </section>
+  </main>
+
+  <script src="viewer.js"></script>
+</body>
+</html>
