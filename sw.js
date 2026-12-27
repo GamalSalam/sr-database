@@ -3,7 +3,7 @@
  * offline. Plaintext well data is never written to cache or disk.
  * Works on both root domains (/) and subpaths (e.g. /sr-database/).
  */
-const SHELL_CACHE = 'sr-db-shell-v5';
+const SHELL_CACHE = 'sr-db-shell-v6';
 const DATA_CACHE = 'sr-db-data-v1';
 
 const BASE = self.registration.scope;

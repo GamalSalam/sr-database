@@ -1071,9 +1071,15 @@
     }
   }
 
+  function getSortedRuns(well) {
+    const runs = Array.isArray(well && well.runs) ? well.runs.slice() : [];
+    runs.sort((a, b) => String((b && b.date) || '').localeCompare(String((a && a.date) || '')));
+    return runs;
+  }
+
   // ------------------------------------------------------------------ overview tab
   function renderOverview(well) {
-    const runs = well.runs || [];
+    const runs = getSortedRuns(well);
     const latestRun = runs[0] || null;
     const wu = (well.surface && well.surface.well_unit) || null;
     const unit = (well.surface && well.surface.unit) || null;
@@ -1087,7 +1093,7 @@
     const runVal = latestRun ? (latestRun.date || 'No date') : 'No runs';
     const woLife = latestRun && latestRun.workover && latestRun.workover.well_lifetime;
     const runSub = latestRun
-      ? (woLife ? 'Lifetime: ' + woLife : (runs.length + ' recorded run' + (runs.length !== 1 ? 's' : '')))
+      ? ('Running Equipment' + (woLife ? ' · ' + woLife : ''))
       : 'No run history';
 
     const unitSize = (wu && wu.UnitSize) || (unit && unit.UnitSize) || '';
@@ -1103,23 +1109,18 @@
 
     let html = '<div class="kpi-strip">' +
       '<div class="kpi-card"><div class="kpi-label">Well Status</div><div class="kpi-value sm ' + stCls + '">' + esc(stVal) + '</div><div class="kpi-sub">' + esc(stSub) + '</div></div>' +
-      '<div class="kpi-card"><div class="kpi-label">Latest Run</div><div class="kpi-value sm mono">' + esc(runVal) + '</div><div class="kpi-sub">' + esc(runSub) + '</div></div>' +
+      '<div class="kpi-card' + (latestRun ? ' kpi-running' : '') + '"><div class="kpi-label">Running Equipment Date</div><div class="kpi-value sm mono">' + esc(runVal) + '</div><div class="kpi-sub">' + esc(runSub) + '</div></div>' +
       '<div class="kpi-card"><div class="kpi-label">Surface Unit / Pump</div><div class="kpi-value sm">' + esc(unitVal) + '</div><div class="kpi-sub">' + esc(unitSub) + '</div></div>' +
       '<div class="kpi-card"><div class="kpi-label">Daily Records</div><div class="kpi-value">' + esc(dailyVal) + '</div><div class="kpi-sub">' + esc(dailySub) + '</div></div>' +
     '</div>';
 
-    // Two-column key summary
+    // Two-column key summary (Pump → Tubing → Workover)
     const cards = [];
     if (latestRun) {
-      const wo = latestRun.workover || {};
-      const tbg = latestRun.tubing || {};
       const pmp = latestRun.pump || {};
+      const tbg = latestRun.tubing || {};
+      const wo = latestRun.workover || {};
       const summaryObj = {
-        run_date: latestRun.date,
-        wo_reason: wo.wo_reason,
-        well_failure_reason: wo.well_failure_reason,
-        pump_failure_type: wo.pump_failure_type,
-        well_lifetime: wo.well_lifetime,
         pump_size: pmp.pump_size,
         pump_designation: pmp.pump_designation,
         pump_sn: pmp.pump_sn,
@@ -1128,12 +1129,17 @@
         tac_depth: tbg.tac_depth,
         top_perf_depth: tbg.top_perf_depth,
         pbtd: tbg.pbtd,
+        run_date: latestRun.date,
+        well_lifetime: wo.well_lifetime,
+        wo_reason: wo.wo_reason,
+        well_failure_reason: wo.well_failure_reason,
+        pump_failure_type: wo.pump_failure_type,
         wc: wo.wc,
         sl: wo.sl,
       };
       cards.push(
         '<div class="panel-card">' +
-          '<div class="card-head"><h2>Latest Downhole Summary</h2><button type="button" class="link-btn" data-action="tab" data-tab="runs">Open runs →</button></div>' +
+          '<div class="card-head"><h2>Running Equipment Summary</h2><button type="button" class="link-btn" data-action="tab" data-tab="runs">Open runs →</button></div>' +
           kvGrid(summaryObj, new Set(['well_status', 'pump_cond'])) +
         '</div>'
       );
@@ -1217,51 +1223,90 @@
     return html;
   }
 
+  function renderRunSectionCard(key, title, inner, sub) {
+    return '<div class="run-sec sec-' + key + '">' +
+      '<div class="run-sec-head">' +
+        '<h3 class="sec-head eq-' + key + '">' + esc(title) +
+          (sub ? ' <span class="sec-sub">' + esc(sub) + '</span>' : '') +
+        '</h3>' +
+      '</div>' +
+      '<div class="run-sec-body">' + inner + '</div>' +
+    '</div>';
+  }
+
   function renderRun(run, idx) {
     const f = state.runFilter;
-    const parts = [];
-    if (run.workover) parts.push('Workover');
-    if (run.rod || run.rod_items) parts.push('Rods');
-    if (run.wear || run.wear_intervals) parts.push('Wear');
-    if (run.tubing || run.tubing_items) parts.push('Tubing');
-    if (run.pump || run.pump_intake) parts.push('Pump');
-    if (run.pump_inspection) parts.push('Inspection');
-    if (run.teardown_photos && run.teardown_photos.length) parts.push('Photos');
+    const isCurrent = idx === 0;
+    const themeCls = isCurrent ? 'run-theme-current' : ('run-theme-' + (((idx - 1) % 5) + 1));
 
-    const metaBits = parts.slice();
-    if (run.workover && run.workover.well_lifetime) metaBits.unshift('Life: ' + run.workover.well_lifetime);
-    if (run.workover && run.workover.wo_reason) metaBits.unshift(run.workover.wo_reason);
+    const parts = [];
+    if (run.pump || run.pump_intake) parts.push('<span class="eq-pump">Pump</span>');
+    if (run.rod || run.rod_items) parts.push('<span class="eq-rods">Rods</span>');
+    if (run.tubing || run.tubing_items) parts.push('<span class="eq-tubing">Tubing</span>');
+    if (run.workover) parts.push('<span class="eq-workover">Workover</span>');
+    if (run.wear || run.wear_intervals) parts.push('<span class="eq-wear">Wear</span>');
+    if (run.pump_inspection) parts.push('<span class="eq-inspection">Inspection</span>');
+    if (run.teardown_photos && run.teardown_photos.length) parts.push('<span class="muted">Photos</span>');
+
+    const metaParts = [];
+    if (run.workover && run.workover.wo_reason) metaParts.push(esc(run.workover.wo_reason));
+    if (run.workover && run.workover.well_lifetime) metaParts.push('Life: ' + esc(run.workover.well_lifetime));
+    const metaHtml = metaParts.concat(parts).join(' <span class="meta-sep" aria-hidden="true">·</span> ');
 
     const showSec = (key) => (f === 'all' || f === key);
     let body = '';
     if (run.notes) body += '<div class="run-notes"><strong>Run notes:</strong> ' + esc(run.notes) + '</div>';
-    if (run.workover && showSec('workover')) {
-      body += '<div class="run-sec"><h3 class="sec-head">Workover</h3>' +
-        groupedKv(run.workover, WORKOVER_GROUPS, new Set(['well_status', 'first_pt_result', 'msv_test_result', 'norm_status', 'matched', 'pump_unset', 'back_off'])) + '</div>';
+
+    // Priority order: Pump → Rods → Tubing → Workover → Wear → Inspection
+    if ((run.pump || run.pump_intake) && showSec('pump')) {
+      body += renderRunSectionCard(
+        'pump',
+        'Pump',
+        groupedKv(run.pump, PUMP_GROUPS, new Set(['pump_cond'])) + tableBlock(run.pump_intake, PUMP_INTAKE_COLS)
+      );
     }
     if ((run.rod || run.rod_items) && showSec('rods')) {
-      body += '<div class="run-sec"><h3 class="sec-head">Rod String</h3>' +
-        kvGrid(run.rod) + tableBlock(run.rod_items, ROD_ITEM_COLS) + '</div>';
-    }
-    if ((run.wear || run.wear_intervals) && showSec('wear')) {
-      body += '<div class="run-sec"><h3 class="sec-head">Wear Inspection</h3>' +
-        kvGrid(run.wear) + tableBlock(run.wear_intervals, WEAR_COLS) + '</div>';
+      body += renderRunSectionCard(
+        'rods',
+        'Rod String',
+        kvGrid(run.rod) + tableBlock(run.rod_items, ROD_ITEM_COLS)
+      );
     }
     if ((run.tubing || run.tubing_items) && showSec('tubing')) {
-      body += '<div class="run-sec"><h3 class="sec-head">Tubing String</h3>' +
-        groupedKv(run.tubing, TUBING_GROUPS) + tableBlock(run.tubing_items, TUBING_COLS) + '</div>';
+      body += renderRunSectionCard(
+        'tubing',
+        'Tubing String',
+        groupedKv(run.tubing, TUBING_GROUPS) + tableBlock(run.tubing_items, TUBING_COLS)
+      );
     }
-    if ((run.pump || run.pump_intake) && showSec('pump')) {
-      body += '<div class="run-sec"><h3 class="sec-head">Pump</h3>' +
-        groupedKv(run.pump, PUMP_GROUPS, new Set(['pump_cond'])) + tableBlock(run.pump_intake, PUMP_INTAKE_COLS) + '</div>';
+    if (run.workover && showSec('workover')) {
+      body += renderRunSectionCard(
+        'workover',
+        'Workover',
+        groupedKv(run.workover, WORKOVER_GROUPS, new Set(['well_status', 'first_pt_result', 'msv_test_result', 'norm_status', 'matched', 'pump_unset', 'back_off']))
+      );
+    }
+    if ((run.wear || run.wear_intervals) && showSec('wear')) {
+      body += renderRunSectionCard(
+        'wear',
+        'Wear Inspection',
+        kvGrid(run.wear) + tableBlock(run.wear_intervals, WEAR_COLS)
+      );
     }
     if (run.pump_inspection && showSec('inspection')) {
-      body += '<div class="run-sec"><h3 class="sec-head">Pump Teardown Inspection</h3>' +
-        inspectionHtml(run.pump_inspection) + '</div>';
+      body += renderRunSectionCard(
+        'inspection',
+        'Pump Teardown Inspection',
+        inspectionHtml(run.pump_inspection)
+      );
     }
     if (run.teardown_photos && run.teardown_photos.length && showSec('inspection')) {
-      body += '<div class="run-sec"><h3 class="sec-head">Teardown Photos <span class="sec-sub">metadata only</span></h3>' +
-        tableBlock(run.teardown_photos, PHOTO_COLS) + '</div>';
+      body += renderRunSectionCard(
+        'inspection',
+        'Teardown Photos',
+        tableBlock(run.teardown_photos, PHOTO_COLS),
+        'metadata only'
+      );
     }
     if (!body) {
       body = '<div class="muted" style="padding:10px 0">' +
@@ -1269,11 +1314,14 @@
       '</div>';
     }
 
-    return '<details class="run"' + (idx === 0 || f !== 'all' ? ' open' : '') + '>' +
+    return '<details class="run ' + themeCls + '"' + (isCurrent || f !== 'all' ? ' open' : '') + '>' +
       '<summary>' +
         '<div class="run-sum-left">' +
-          '<span class="run-date">Run · ' + esc(run.date || 'No date') + '</span>' +
-          '<span class="run-meta-line">' + esc(metaBits.join(' · ')) + '</span>' +
+          '<div class="run-date-row">' +
+            '<span class="run-date">Run · ' + esc(run.date || 'No date') + '</span>' +
+            (isCurrent ? '<span class="run-current-tag">Running Equipment</span>' : '') +
+          '</div>' +
+          '<span class="run-meta-line">' + metaHtml + '</span>' +
         '</div>' +
         '<span class="run-chev" aria-hidden="true">▼</span>' +
       '</summary>' +
@@ -1281,26 +1329,26 @@
   }
 
   function renderRuns(well) {
-    const runs = well.runs || [];
+    const runs = getSortedRuns(well);
     if (!runs.length) {
       return emptyPanel('No runs, workover, rod string, tubing, pump, or teardown records for this well.');
     }
     const secButtons = [
       ['all', 'All sections'],
-      ['workover', 'Workover'],
-      ['rods', 'Rods'],
-      ['wear', 'Wear'],
-      ['tubing', 'Tubing'],
       ['pump', 'Pump'],
+      ['rods', 'Rods'],
+      ['tubing', 'Tubing'],
+      ['workover', 'Workover'],
+      ['wear', 'Wear'],
       ['inspection', 'Inspection'],
     ];
     const subnav = '<div class="run-subnav" role="group" aria-label="Filter run sections">' +
       secButtons.map(([key, label]) => (
-        '<button type="button" class="seg-btn' + (state.runFilter === key ? ' active' : '') + '" data-action="run-filter" data-filter="' + key + '">' + esc(label) + '</button>'
+        '<button type="button" class="seg-btn' + (state.runFilter === key ? ' active eq-act-' + key : '') + '" data-action="run-filter" data-filter="' + key + '">' + esc(label) + '</button>'
       )).join('') + '</div>';
 
     const toolbar = '<div class="runs-toolbar">' +
-      '<span class="runs-toolbar-info">' + runs.length + ' run' + (runs.length !== 1 ? 's' : '') + ' · newest first</span>' +
+      '<span class="runs-toolbar-info">' + runs.length + ' run' + (runs.length !== 1 ? 's' : '') + ' · <span class="run-legend-current">Green = Running Equipment</span></span>' +
       (runs.length > 1
         ? '<div class="runs-toolbar-btns"><button type="button" class="btn btn-outline btn-sm" data-action="expand-runs">Expand all</button><button type="button" class="btn btn-outline btn-sm" data-action="collapse-runs">Collapse all</button></div>'
         : '') +
