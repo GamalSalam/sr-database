@@ -2,70 +2,194 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Encrypted read-only well snapshot viewer for Android, iPhone, and desktop. Decrypts well profiles locally on your device.">
+  <meta name="theme-color" content="#0f2544">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SR Database">
   <title>SR Database — Read-only Well Snapshot</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f2544'/%3E%3Cpath d='M32 10c-9 10-14 18-14 27a14 14 0 0 0 28 0c0-9-5-17-14-27z' fill='%2338bdf8'/%3E%3Ccircle cx='32' cy='38' r='6' fill='%230f2544'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="viewer.css">
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/viewer.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <img src="kpc_logo.png" alt="" class="brand-logo" onerror="this.style.display='none'">
-      <div class="brand-text">
-        <div class="brand-title">SR Database</div>
-        <div class="brand-sub">Read-only Well Snapshot</div>
-      </div>
-    </div>
+    <button id="brandBtn" class="brand" type="button" aria-label="SR Database home">
+      <img src="/icons/pwa-192x192.png" alt="SR Database icon" class="brand-icon" width="32" height="32">
+      <span class="brand-title">SR Database</span>
+    </button>
     <div class="top-meta" id="topMeta"></div>
-    <button id="lockBtn" class="btn btn-ghost" type="button" hidden>Lock</button>
+    <div class="top-actions">
+      <button id="installBtn" class="btn btn-top btn-install" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"></path>
+          <path d="m7 10 5 5 5-5"></path>
+          <path d="M5 21h14"></path>
+        </svg>
+        <span>Install</span>
+      </button>
+      <button id="lockBtn" class="btn btn-top" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+        <span>Lock</span>
+      </button>
+    </div>
   </header>
 
   <!-- ============================== LOCK SCREEN ============================== -->
   <section id="lockView" class="lock-view">
-    <form id="unlockForm" class="lock-card" autocomplete="off">
-      <div class="lock-icon" aria-hidden="true">&#128274;</div>
-      <h1>Read-only Well Data Snapshot</h1>
-      <p class="lock-sub">
-        Enter the shared passphrase to decrypt the well data <strong>on this device</strong>.
-        The file online is encrypted; nothing is sent to any server.
-      </p>
-      <label for="passInput" class="field-label">Passphrase</label>
-      <div class="pw-row">
-        <input id="passInput" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
-        <button id="togglePw" class="btn btn-ghost" type="button" aria-label="Show or hide passphrase">Show</button>
-      </div>
-      <label class="check-row">
-        <input id="rememberChk" type="checkbox" checked>
-        <span>Stay unlocked in this browser tab</span>
-      </label>
-      <button id="unlockBtn" class="btn btn-primary btn-block" type="submit">Unlock</button>
-      <div id="lockMsg" class="msg error" role="alert" hidden></div>
-      <div id="lockMeta" class="lock-meta"></div>
-      <noscript><div class="msg error">JavaScript must be enabled to decrypt and view the snapshot.</div></noscript>
-    </form>
+    <div class="lock-shell">
+      <form id="unlockForm" class="lock-card" autocomplete="off">
+        <div class="lock-brand">
+          <img src="/icons/pwa-192x192.png" alt="SR Database" class="lock-app-icon" width="84" height="84">
+        </div>
+        <h1>SR Database</h1>
+        <p class="lock-sub">
+          Enter the shared passphrase to decrypt your read-only well snapshot locally on this device. Nothing is sent to any server.
+        </p>
+
+        <label for="passInput" class="field-label">Passphrase</label>
+        <div class="pw-row">
+          <input id="passInput" type="password" inputmode="text" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Enter passphrase" required>
+          <button id="togglePw" class="btn btn-subtle" type="button" aria-label="Show or hide passphrase">Show</button>
+        </div>
+
+        <label class="check-row">
+          <input id="rememberChk" type="checkbox" checked>
+          <span>Stay unlocked in this tab</span>
+        </label>
+
+        <button id="unlockBtn" class="btn btn-primary btn-block" type="submit">Unlock Snapshot</button>
+        <div id="lockMsg" class="msg error" role="alert" hidden></div>
+
+        <div id="lockInstallWrap" class="lock-install" hidden>
+          <button id="lockInstallBtn" class="btn btn-outline btn-block" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+              <path d="M12 7v7"></path>
+              <path d="m9 11 3 3 3-3"></path>
+              <path d="M11 18h2"></path>
+            </svg>
+            <span>Add to Phone Home Screen</span>
+          </button>
+        </div>
+
+        <div id="lockMeta" class="lock-meta"></div>
+        <div class="lock-kpc">
+          <img src="/kpc_logo.png" alt="KPC" class="kpc-mark" onerror="this.style.display='none'">
+          <span>AES-256-GCM · Offline-ready snapshot</span>
+        </div>
+        <noscript><div class="msg error">JavaScript must be enabled to decrypt and view the snapshot.</div></noscript>
+      </form>
+    </div>
   </section>
 
   <!-- ============================== APP VIEW ============================== -->
   <main id="appView" class="layout" hidden>
-    <aside class="sidebar" id="sidebar">
-      <div class="search-wrap">
-        <input id="wellSearch" type="search" placeholder="Search wells (e.g. KHL-12)…" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <div id="wellCount" class="count"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Well directory">
+      <div class="sidebar-head">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input id="wellSearch" type="search" placeholder="Search well, area, or unit…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="clearSearchBtn" class="icon-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+        </div>
+        <div class="dir-filters" id="dirFilters" role="group" aria-label="Filter wells">
+          <button type="button" class="seg-btn active" data-action="dir-filter" data-filter="all">All</button>
+          <button type="button" class="seg-btn" data-action="dir-filter" data-filter="runs">Runs</button>
+          <button type="button" class="seg-btn" data-action="dir-filter" data-filter="surface">Surface</button>
+          <button type="button" class="seg-btn" data-action="dir-filter" data-filter="run-status">Active</button>
+          <button type="button" class="seg-btn" data-action="dir-filter" data-filter="siwo">SI/WO</button>
+        </div>
+        <div class="dir-row">
+          <select id="areaFilter" class="area-select" aria-label="Filter by area">
+            <option value="">All areas</option>
+          </select>
+          <span id="wellCount" class="count"></span>
+        </div>
       </div>
-      <div id="wellList" class="well-list"></div>
+      <div id="wellList" class="well-list" role="listbox" aria-label="Wells"></div>
     </aside>
+
     <section class="content" id="content">
-      <div id="emptyState" class="empty-state">
-        <div class="empty-icon" aria-hidden="true">&#128269;</div>
-        <h2>Choose a well</h2>
-        <p>Search by well name on the left, or pick one from the list, to view its full read-only profile: runs, workover, rod string, wear, tubing, pump, pump inspection, surface unit and daily activities.</p>
-      </div>
+      <div id="emptyState" class="empty-state"></div>
       <div id="detail" hidden></div>
     </section>
   </main>
 
-  <script src="viewer.js"></script>
+  <!-- ======================= MOBILE BOTTOM NAV BAR ======================= -->
+  <nav id="mobileNav" class="mobile-nav" aria-label="Well sections" hidden>
+    <button type="button" class="mnav-btn" data-mnav="wells">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h10"></path>
+      </svg>
+      <span>Wells</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mnav="overview">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
+        <rect x="13" y="3" width="8" height="5" rx="1.5"></rect>
+        <rect x="13" y="10" width="8" height="11" rx="1.5"></rect>
+        <rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+      </svg>
+      <span>Overview</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mnav="runs">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2v20M7 6h10M8 12h8M9 18h6"></path>
+      </svg>
+      <span>Runs</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mnav="surface">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 20h18M6 20l3-9 6 2 3-7M9 11l4 9M15 13l-1 7"></path>
+      </svg>
+      <span>Surface</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mnav="daily">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+        <path d="M8 2v4M16 2v4M3 10h18M8 14h4M8 17h8"></path>
+      </svg>
+      <span>Daily</span>
+    </button>
+  </nav>
+
+  <!-- ======================= INSTALL GUIDE MODAL ======================= -->
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" hidden>
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-head">
+        <img src="/icons/pwa-192x192.png" alt="" class="modal-icon" width="44" height="44">
+        <div>
+          <h2 id="installModalTitle">Install SR Database</h2>
+          <p class="modal-sub">Add it to your phone home screen for full-screen, offline access.</p>
+        </div>
+      </div>
+      <div id="installSteps" class="install-steps"></div>
+      <button id="closeInstallModal" class="btn btn-primary btn-block" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- ======================= OFFLINE NOTICE ======================= -->
+  <div id="offlineToast" class="offline-toast" role="status" hidden>
+    Offline mode — using cached encrypted snapshot
+  </div>
+
+  <script src="/viewer.js"></script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+{
+  "name": "SR Database",
+  "description": "Read-only encrypted well snapshot viewer that decrypts and browses well profiles locally in the browser."
+}
