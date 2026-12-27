@@ -10,10 +10,10 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 const PUBLIC_FILES = new Map([
-  ['/', { file: 'index.html', type: 'text/html; charset=utf-8' }],
-  ['/index.html', { file: 'index.html', type: 'text/html; charset=utf-8' }],
-  ['/viewer.css', { file: 'viewer.css', type: 'text/css; charset=utf-8' }],
-  ['/viewer.js', { file: 'viewer.js', type: 'application/javascript; charset=utf-8' }],
+  ['/', { file: 'index.html', type: 'text/html; charset=utf-8', noStore: true }],
+  ['/index.html', { file: 'index.html', type: 'text/html; charset=utf-8', noStore: true }],
+  ['/viewer.css', { file: 'viewer.css', type: 'text/css; charset=utf-8', noStore: true }],
+  ['/viewer.js', { file: 'viewer.js', type: 'application/javascript; charset=utf-8', noStore: true }],
   ['/manifest.webmanifest', { file: 'manifest.webmanifest', type: 'application/manifest+json; charset=utf-8' }],
   ['/sw.js', { file: 'sw.js', type: 'application/javascript; charset=utf-8', noStore: true, swScope: true }],
   ['/meta.json', { file: 'meta.json', type: 'application/json; charset=utf-8', noStore: true }],

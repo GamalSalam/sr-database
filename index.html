@@ -38,6 +38,7 @@
         </svg>
         <span>Install</span>
       </button>
+      <span id="offlineLabel" class="offline-label" role="status" hidden>Offline</span>
       <button id="lockBtn" class="btn btn-top" type="button" hidden>
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4" y="11" width="16" height="10" rx="2"></rect>
@@ -183,11 +184,6 @@
       <div id="installSteps" class="install-steps"></div>
       <button id="closeInstallModal" class="btn btn-primary btn-block" type="button">Got it</button>
     </div>
-  </div>
-
-  <!-- ======================= OFFLINE NOTICE ======================= -->
-  <div id="offlineToast" class="offline-toast" role="status" hidden>
-    Offline mode — using cached encrypted snapshot
   </div>
 
   <script src="viewer.js"></script>

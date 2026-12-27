@@ -3,7 +3,7 @@
  * offline. Plaintext well data is never written to cache or disk.
  * Works on both root domains (/) and subpaths (e.g. /sr-database/).
  */
-const SHELL_CACHE = 'sr-db-shell-v3';
+const SHELL_CACHE = 'sr-db-shell-v5';
 const DATA_CACHE = 'sr-db-data-v1';
 
 const BASE = self.registration.scope;
@@ -24,19 +24,29 @@ const SHELL_ASSETS = [
   'icons/favicon-16x16.png',
 ].map(resolve);
 
-const DATA_URLS = new Set(['snapshot.enc', 'meta.json'].map(resolve));
+const DATA_ASSETS = ['meta.json', 'snapshot.enc'].map(resolve);
+const DATA_URLS = new Set(DATA_ASSETS);
 const INDEX_URL = resolve('index.html');
 const ROOT_URL = resolve('./');
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) =>
-      Promise.allSettled(
-        SHELL_ASSETS.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => undefined)
+    Promise.all([
+      caches.open(SHELL_CACHE).then((cache) =>
+        Promise.allSettled(
+          SHELL_ASSETS.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' })).catch(() => undefined)
+          )
         )
-      )
-    ).then(() => self.skipWaiting())
+      ),
+      caches.open(DATA_CACHE).then((cache) =>
+        Promise.allSettled(
+          DATA_ASSETS.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' })).catch(() => undefined)
+          )
+        )
+      ),
+    ]).then(() => self.skipWaiting())
   );
 });
 
@@ -93,20 +103,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: stale-while-revalidate.
+  // Static assets: network-first so HTML, CSS, and JS always stay in sync
+  // when online, falling back seamlessly to cache when offline.
   event.respondWith(
-    caches.open(SHELL_CACHE).then((cache) =>
-      cache.match(fullUrl).then((cached) => {
-        const fetched = fetch(request)
-          .then((response) => {
-            if (response && response.ok) {
-              cache.put(fullUrl, response.clone());
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || fetched;
+    fetch(request, { cache: 'no-store' })
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(SHELL_CACHE).then((cache) => cache.put(fullUrl, copy));
+        }
+        return response;
       })
-    )
+      .catch(() => caches.open(SHELL_CACHE).then((cache) => cache.match(fullUrl)))
   );
 });

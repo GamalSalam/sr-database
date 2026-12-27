@@ -49,7 +49,7 @@
   const installModal = $('#installModal');
   const installSteps = $('#installSteps');
   const closeInstallModal = $('#closeInstallModal');
-  const offlineToast = $('#offlineToast');
+  const offlineLabel = $('#offlineLabel');
   const appView = $('#appView');
   const mobileNav = $('#mobileNav');
   const topMeta = $('#topMeta');
@@ -561,7 +561,24 @@
     openInstallGuide();
   }
   function updateOfflineStatus() {
-    offlineToast.hidden = navigator.onLine !== false;
+    const el = offlineLabel || $('#offlineLabel');
+    if (el) el.hidden = navigator.onLine !== false;
+  }
+
+  async function checkForSnapshotUpdate() {
+    if (navigator.onLine === false) return;
+    try {
+      const prev = state.meta && state.meta.generated_at;
+      const resp = await fetch(META_URL, { cache: 'no-store' });
+      if (!resp.ok) return;
+      const latest = await resp.json();
+      state.meta = latest;
+      renderLockMeta();
+      // If a newer snapshot arrived while online, silently warm the offline cache
+      if (prev && latest && latest.generated_at && latest.generated_at !== prev) {
+        fetch(SNAPSHOT_URL, { cache: 'no-store' }).catch(() => { /* retry next time online */ });
+      }
+    } catch (e) { /* offline — keep using cached encrypted snapshot */ }
   }
 
   // ------------------------------------------------------------------ lock screen
@@ -1554,7 +1571,10 @@
     state.deferredInstall = null;
     updateInstallUI();
   });
-  window.addEventListener('online', updateOfflineStatus);
+  window.addEventListener('online', function () {
+    updateOfflineStatus();
+    checkForSnapshotUpdate();
+  });
   window.addEventListener('offline', updateOfflineStatus);
 
   // ------------------------------------------------------------------ init
