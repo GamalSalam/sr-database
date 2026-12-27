@@ -13,19 +13,19 @@
   <meta name="apple-mobile-web-app-title" content="SR Database">
   <title>SR Database — Read-only Well Snapshot</title>
 
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/viewer.css">
+  <link rel="stylesheet" href="viewer.css">
 </head>
 <body>
   <header class="topbar">
     <button id="brandBtn" class="brand" type="button" aria-label="SR Database home">
-      <img src="/icons/pwa-192x192.png" alt="SR Database icon" class="brand-icon" width="32" height="32">
+      <img src="icons/pwa-192x192.png" alt="SR Database icon" class="brand-icon" width="32" height="32">
       <span class="brand-title">SR Database</span>
     </button>
     <div class="top-meta" id="topMeta"></div>
@@ -53,7 +53,7 @@
     <div class="lock-shell">
       <form id="unlockForm" class="lock-card" autocomplete="off">
         <div class="lock-brand">
-          <img src="/icons/pwa-192x192.png" alt="SR Database" class="lock-app-icon" width="84" height="84">
+          <img src="icons/pwa-192x192.png" alt="SR Database" class="lock-app-icon" width="84" height="84">
         </div>
         <h1>SR Database</h1>
         <p class="lock-sub">
@@ -88,7 +88,7 @@
 
         <div id="lockMeta" class="lock-meta"></div>
         <div class="lock-kpc">
-          <img src="/kpc_logo.png" alt="KPC" class="kpc-mark" onerror="this.style.display='none'">
+          <img src="kpc_logo.png" alt="KPC" class="kpc-mark" onerror="this.style.display='none'">
           <span>AES-256-GCM · Offline-ready snapshot</span>
         </div>
         <noscript><div class="msg error">JavaScript must be enabled to decrypt and view the snapshot.</div></noscript>
@@ -174,7 +174,7 @@
     <div class="modal-sheet">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-head">
-        <img src="/icons/pwa-192x192.png" alt="" class="modal-icon" width="44" height="44">
+        <img src="icons/pwa-192x192.png" alt="" class="modal-icon" width="44" height="44">
         <div>
           <h2 id="installModalTitle">Install SR Database</h2>
           <p class="modal-sub">Add it to your phone home screen for full-screen, offline access.</p>
@@ -190,6 +190,6 @@
     Offline mode — using cached encrypted snapshot
   </div>
 
-  <script src="/viewer.js"></script>
+  <script src="viewer.js"></script>
 </body>
 </html>

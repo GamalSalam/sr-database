@@ -1,26 +1,32 @@
 /* SR Database — Service Worker for offline field access.
  * Caches the app shell and keeps the latest ENCRYPTED snapshot.enc available
  * offline. Plaintext well data is never written to cache or disk.
+ * Works on both root domains (/) and subpaths (e.g. /sr-database/).
  */
-const SHELL_CACHE = 'sr-db-shell-v2';
+const SHELL_CACHE = 'sr-db-shell-v3';
 const DATA_CACHE = 'sr-db-data-v1';
 
-const SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/viewer.css',
-  '/viewer.js',
-  '/manifest.webmanifest',
-  '/kpc_logo.png',
-  '/icons/pwa-192x192.png',
-  '/icons/pwa-512x512.png',
-  '/icons/pwa-maskable-512x512.png',
-  '/icons/apple-touch-icon.png',
-  '/icons/favicon-32x32.png',
-  '/icons/favicon-16x16.png',
-];
+const BASE = self.registration.scope;
+const resolve = (rel) => new URL(rel, BASE).toString();
 
-const DATA_PATHS = new Set(['/snapshot.enc', '/meta.json']);
+const SHELL_ASSETS = [
+  './',
+  'index.html',
+  'viewer.css',
+  'viewer.js',
+  'manifest.webmanifest',
+  'kpc_logo.png',
+  'icons/pwa-192x192.png',
+  'icons/pwa-512x512.png',
+  'icons/pwa-maskable-512x512.png',
+  'icons/apple-touch-icon.png',
+  'icons/favicon-32x32.png',
+  'icons/favicon-16x16.png',
+].map(resolve);
+
+const DATA_URLS = new Set(['snapshot.enc', 'meta.json'].map(resolve));
+const INDEX_URL = resolve('index.html');
+const ROOT_URL = resolve('./');
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -52,20 +58,21 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  const fullUrl = url.origin + url.pathname;
 
   // Encrypted snapshot & metadata: network-first so updates land immediately,
   // falling back to cached copy when offline in the field.
-  if (DATA_PATHS.has(url.pathname)) {
+  if (DATA_URLS.has(fullUrl)) {
     event.respondWith(
       fetch(request, { cache: 'no-store' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(DATA_CACHE).then((cache) => cache.put(url.pathname, copy));
+            caches.open(DATA_CACHE).then((cache) => cache.put(fullUrl, copy));
           }
           return response;
         })
-        .catch(() => caches.open(DATA_CACHE).then((cache) => cache.match(url.pathname)))
+        .catch(() => caches.open(DATA_CACHE).then((cache) => cache.match(fullUrl)))
     );
     return;
   }
@@ -77,11 +84,11 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put('/index.html', copy));
+            caches.open(SHELL_CACHE).then((cache) => cache.put(INDEX_URL, copy));
           }
           return response;
         })
-        .catch(() => caches.match('/index.html').then((cached) => cached || caches.match('/')))
+        .catch(() => caches.match(INDEX_URL).then((cached) => cached || caches.match(ROOT_URL)))
     );
     return;
   }
@@ -89,11 +96,11 @@ self.addEventListener('fetch', (event) => {
   // Static assets: stale-while-revalidate.
   event.respondWith(
     caches.open(SHELL_CACHE).then((cache) =>
-      cache.match(url.pathname).then((cached) => {
+      cache.match(fullUrl).then((cached) => {
         const fetched = fetch(request)
           .then((response) => {
             if (response && response.ok) {
-              cache.put(url.pathname, response.clone());
+              cache.put(fullUrl, response.clone());
             }
             return response;
           })
